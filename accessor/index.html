@@ -46,7 +46,7 @@
         document.getElementById('locatorstatus').textContent = 'Could not find this page in the manual.';
         return;
       }
-      const location = path.map(p => encodeURIComponent(p.replaceAll("/", "-"))).join('/');
+      const location = path.map(p => encodeURIComponent(p.replaceAll("/", "-").replace(/[\s-]*\s[\s-]*/g, "-"))).join('/');
       window.open(`${location}.pdf`);
     } catch (e) {
       document.getElementById('locatorstatus').textContent = 'Could not parse the URL.';

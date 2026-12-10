@@ -1,7 +1,12 @@
-import axios from "axios";
+import axios, { AxiosResponse } from "axios";
 import { wrapper } from "axios-cookiejar-support";
 import { CookieJar } from "tough-cookie";
 
+/**
+ * Cookie store for runs without a browser (--list, email/password login).
+ * Once a browser page exists, routeClientThroughBrowser makes the browser
+ * context the only cookie store and the jar is no longer used.
+ */
 export const jar = new CookieJar();
 
 export const client = wrapper(
@@ -24,3 +29,16 @@ export const client = wrapper(
     },
   })
 );
+
+/**
+ * The URL a client response ended at after redirects. Both the Node http
+ * adapter (follow-redirects) and the browser adapter report it as
+ * request.res.responseUrl.
+ */
+export function responseFinalUrl(
+  res: AxiosResponse | undefined
+): string | undefined {
+  const url = (res?.request as { res?: { responseUrl?: unknown } } | undefined)
+    ?.res?.responseUrl;
+  return typeof url === "string" ? url : undefined;
+}
